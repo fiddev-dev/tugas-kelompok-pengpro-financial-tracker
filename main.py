@@ -5,7 +5,7 @@ FILE_TRANSAKSI = "data/transaksi.csv"
 FOLDER_EKSPOR = "ekspor"
 
 
-# Mengubah angka menjadi teks rupiah, misal 1500000 -> 'Rp 1.500.000'
+# Mengubah angka menjadi teks rupiah
 def format_rupiah(angka):
     return "Rp " + f"{angka:,.0f}".replace(",", ".")
 
