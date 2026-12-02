@@ -5,10 +5,12 @@ FILE_TRANSAKSI = "data/transaksi.csv"
 FOLDER_EKSPOR = "ekspor"
 
 
+# Mengubah angka menjadi teks rupiah, misal 1500000 -> 'Rp 1.500.000'
 def format_rupiah(angka):
     return "Rp " + f"{angka:,.0f}".replace(",", ".")
 
 
+# Mengecek apakah teks tanggal berformat YYYY-MM-DD dan nilainya masuk akal
 def tanggal_valid(tanggal):
     if len(tanggal) != 10:
         return False
@@ -25,6 +27,7 @@ def tanggal_valid(tanggal):
     return True
 
 
+# Mengecek apakah teks bulan berformat YYYY-MM dan nomor bulannya 1-12
 def bulan_valid(bulan):
     if len(bulan) != 7:
         return False
@@ -38,6 +41,7 @@ def bulan_valid(bulan):
     return True
 
 
+# Meminta nominal dari pengguna sampai didapat angka bulat positif
 def input_nominal():
     while True:
         teks = input("Nominal: ").strip()
@@ -51,6 +55,7 @@ def input_nominal():
             print("Nominal harus berupa angka bulat.")
 
 
+# Membaca seluruh transaksi dari file CSV; baris tidak valid dilewati
 def baca_transaksi():
     transaksi = []
     try:
@@ -71,6 +76,7 @@ def baca_transaksi():
     return transaksi
 
 
+# Menambahkan satu transaksi ke file CSV, membuat header bila file baru/kosong
 def simpan_transaksi(data):
     os.makedirs("data", exist_ok=True)
     file_baru = not os.path.exists(FILE_TRANSAKSI) or os.path.getsize(FILE_TRANSAKSI) == 0
@@ -81,6 +87,7 @@ def simpan_transaksi(data):
         writer.writerow(data)
 
 
+# Meminta input transaksi baru, memvalidasinya, lalu menyimpan ke list dan file
 def tambah_transaksi(transaksi, jenis):
     print(f"\n--- Tambah {jenis.title()} ---")
     tanggal = input("Tanggal (YYYY-MM-DD): ").strip()
@@ -102,6 +109,7 @@ def tambah_transaksi(transaksi, jenis):
     print("Transaksi berhasil ditambahkan.")
 
 
+# Mengembalikan list transaksi yang jenisnya sama dengan parameter jenis
 def filter_data(transaksi, jenis):
     hasil = []
     for data in transaksi:
@@ -110,6 +118,7 @@ def filter_data(transaksi, jenis):
     return hasil
 
 
+# Menghitung total pemasukan dan pengeluaran, hasilnya [pemasukan, pengeluaran]
 def hitung_total(transaksi):
     total_pemasukan = 0
     total_pengeluaran = 0
@@ -121,6 +130,7 @@ def hitung_total(transaksi):
     return [total_pemasukan, total_pengeluaran]
 
 
+# Menampilkan transaksi dalam bentuk tabel beserta total dan saldo
 def cetak_tabel_transaksi(data):
     if len(data) == 0:
         print("Tidak ada transaksi.")
@@ -141,6 +151,7 @@ def cetak_tabel_transaksi(data):
     print("Saldo             :", format_rupiah(total_pemasukan - total_pengeluaran))
 
 
+# Menampilkan menu pilihan (semua/pemasukan/pengeluaran) lalu mencetak tabelnya
 def tampilkan_dan_filter(transaksi):
     print("\n--- Tampilkan Transaksi ---")
     print("1. Semua Transaksi")
@@ -159,6 +170,7 @@ def tampilkan_dan_filter(transaksi):
     cetak_tabel_transaksi(data)
 
 
+# Menghitung rekap satu bulan: total, saldo, kategori terbesar, dan saving rate
 def hitung_laporan_bulanan(transaksi, bulan):
     total_pemasukan = 0
     total_pengeluaran = 0
@@ -199,6 +211,7 @@ def hitung_laporan_bulanan(transaksi, bulan):
     ]
 
 
+# Meminta bulan (YYYY-MM) dari pengguna sampai formatnya valid
 def input_bulan():
     bulan = input("Masukkan bulan (YYYY-MM): ").strip()
     while not bulan_valid(bulan):
@@ -207,6 +220,7 @@ def input_bulan():
     return bulan
 
 
+# Meminta bulan lalu menampilkan laporan keuangan bulan tersebut di layar
 def tampilkan_laporan_bulanan(transaksi):
     bulan = input_bulan()
     hasil = hitung_laporan_bulanan(transaksi, bulan)
@@ -229,6 +243,7 @@ def tampilkan_laporan_bulanan(transaksi):
             print("-", item[0] + ":", format_rupiah(item[1]))
 
 
+# Meminta nama file ekspor; jika kosong, memakai nama default
 def input_nama_file(nama_default):
     nama = input(f"Nama file (tanpa folder, Enter untuk {nama_default}): ").strip()
     if nama == "":
@@ -236,6 +251,7 @@ def input_nama_file(nama_default):
     return nama
 
 
+# Menyimpan list transaksi ke file CSV di folder ekspor
 def ekspor_data(data, nama_file):
     os.makedirs(FOLDER_EKSPOR, exist_ok=True)
     path = FOLDER_EKSPOR + "/" + nama_file
@@ -246,6 +262,7 @@ def ekspor_data(data, nama_file):
     print("Ekspor berhasil:", path)
 
 
+# Menyimpan ringkasan laporan bulanan ke file CSV di folder ekspor
 def ekspor_laporan_bulanan(transaksi, bulan, nama_file):
     hasil = hitung_laporan_bulanan(transaksi, bulan)
     os.makedirs(FOLDER_EKSPOR, exist_ok=True)
@@ -262,6 +279,7 @@ def ekspor_laporan_bulanan(transaksi, bulan, nama_file):
     print("Ekspor berhasil:", path)
 
 
+# Menampilkan menu ekspor CSV dan menjalankan pilihan pengguna
 def menu_ekspor(transaksi):
     print("\n--- Ekspor CSV ---")
     print("1. Semua Transaksi")
@@ -300,6 +318,7 @@ def menu_ekspor(transaksi):
         print("Pilihan tidak valid.")
 
 
+# Menampilkan ringkasan total, saldo, dan 5 transaksi terakhir
 def tampilkan_dashboard(transaksi):
     total = hitung_total(transaksi)
     saldo = total[0] - total[1]
@@ -319,6 +338,7 @@ def tampilkan_dashboard(transaksi):
         print(f"{data[0]} | {data[1]} | {data[2]} | {format_rupiah(data[4])}")
 
 
+# Menampilkan daftar menu utama program
 def tampilkan_menu():
     print("\n===== MENU =====")
     print("0. Keluar")
@@ -329,6 +349,7 @@ def tampilkan_menu():
     print("5. Ekspor CSV")
 
 
+# Fungsi utama: memuat data lalu menjalankan perulangan menu sampai keluar
 def main():
     transaksi = baca_transaksi()
     while True:
